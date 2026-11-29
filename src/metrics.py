@@ -4,6 +4,9 @@ For each user we rank ALL items the user did not have in training, take the
 top K, and compare them with the user's relevant test items (label == 1).
 Because test labels are unbiased (fully observed or randomly sampled), the
 metrics do not reward a model just for repeating the old exposure policy.
+
+Metrics: Recall@K and NDCG@K, plus Recall@K computed separately for popular
+(head = 20% most exposed items) and long-tail items.
 """
 import numpy as np
 import pandas as pd
@@ -36,7 +39,6 @@ def evaluate(model, ds, ks=(10, 20), head_share=0.2, batch=512):
     discounts = 1.0 / np.log2(np.arange(2, kmax + 2))
     sums = {f"{m}@{k}": 0.0 for k in ks for m in ("recall", "ndcg", "recall_head", "recall_tail")}
     n_head_users = n_tail_users = 0
-    recommended = {k: set() for k in ks}
     for s in range(0, len(users), batch):
         ub = users[s:s + batch]
         sc = model.score(ub).astype(float)
@@ -63,13 +65,11 @@ def evaluate(model, ds, ks=(10, 20), head_share=0.2, batch=512):
                     sums[f"recall_head@{k}"] += (h & top_head).sum() / n_rel_head
                 if n_rel_tail:
                     sums[f"recall_tail@{k}"] += (h & ~top_head).sum() / n_rel_tail
-                recommended[k].update(top[row, :k].tolist())
     out = {}
     for k in ks:
         out[f"recall@{k}"] = sums[f"recall@{k}"] / len(users)
         out[f"ndcg@{k}"] = sums[f"ndcg@{k}"] / len(users)
         out[f"recall_head@{k}"] = sums[f"recall_head@{k}"] / max(n_head_users, 1)
         out[f"recall_tail@{k}"] = sums[f"recall_tail@{k}"] / max(n_tail_users, 1)
-        out[f"coverage@{k}"] = len(recommended[k]) / n_items
     out["n_eval_users"] = len(users)
     return out

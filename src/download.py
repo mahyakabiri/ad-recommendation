@@ -18,20 +18,36 @@ def _download_and_unzip(url, data_dir):
     os.remove(zip_path)
 
 
+def _find(data_dir, filename):
+    """Return the folder under data_dir that contains `filename`, or None.
+
+    Needed because the KuaiRec zip has used different top-level folder names
+    over time (e.g. 'KuaiRec' and 'KuaiRec 2.0').
+    """
+    if not os.path.isdir(data_dir):
+        return None
+    for root, _, files in os.walk(data_dir):
+        if filename in files:
+            return root
+    return None
+
+
 def get_kuairec(data_dir="data"):
     """Return the folder that contains small_matrix.csv (downloads once, ~430 MB)."""
-    target = os.path.join(data_dir, "KuaiRec", "data")
-    if not os.path.exists(os.path.join(target, "small_matrix.csv")):
+    found = _find(data_dir, "small_matrix.csv")
+    if found is None:
         _download_and_unzip(KUAIREC_URL, data_dir)
-    return target
+        found = _find(data_dir, "small_matrix.csv")
+    return found
 
 
 def get_coat(data_dir="data"):
     """Return the folder that contains Coat's train.ascii and test.ascii."""
-    target = os.path.join(data_dir, "coat")
-    if not os.path.exists(os.path.join(target, "train.ascii")):
+    found = _find(data_dir, "train.ascii")
+    if found is None:
         _download_and_unzip(COAT_URL, data_dir)
-    return target
+        found = _find(data_dir, "train.ascii")
+    return found
 
 
 def get_yahoo_r3(data_dir="data"):

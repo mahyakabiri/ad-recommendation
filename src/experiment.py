@@ -68,14 +68,14 @@ def run(ds, seeds=(0, 1, 2), mf_params=None, ips_params=None, verbose=True):
             if verbose:
                 print(f"{ds['name']:>14} seed={seed} {name:>10}  "
                       f"recall@10={res['recall@10']:.4f}  ndcg@10={res['ndcg@10']:.4f}  "
-                      f"tail@10={res['recall_tail@10']:.4f}  cov@10={res['coverage@10']:.3f}")
+                      f"tail@10={res['recall_tail@10']:.4f}")
     out = pd.DataFrame(rows)
     out.attrs["params"] = {"MF": mf_params, "IPS-MF": ips_params}
     return out
 
 
 METRICS = ("recall@10", "ndcg@10", "recall@20", "ndcg@20",
-           "recall_head@10", "recall_tail@10", "coverage@10")
+           "recall_head@10", "recall_tail@10")
 
 
 def summarize(results, metrics=METRICS):

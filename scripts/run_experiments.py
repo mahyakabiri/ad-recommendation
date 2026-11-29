@@ -21,18 +21,13 @@ from src.experiment import run, summarize  # noqa: E402
 
 
 def build_datasets(args):
-    """Yield (dataset, propensity method) pairs."""
+    """Yield (dataset, propensity method): one method per dataset, as in the proposal."""
     yield make_superapp(seed=0), "true"
-    yield make_superapp(seed=0), "item_freq"
     if args.kuairec:
-        full = load_kuairec_small(args.kuairec)
-        yield biased_split_kuairec(full, alpha=args.alpha, seed=0), "true"
-        yield biased_split_kuairec(full, alpha=args.alpha, seed=0), "item_freq"
+        yield biased_split_kuairec(load_kuairec_small(args.kuairec), alpha=args.alpha, seed=0), "true"
     if args.coat:
-        yield load_coat(args.coat), "naive_bayes"
         yield load_coat(args.coat), "item_freq"
     if args.yahoo:
-        yield load_yahoo_r3(args.yahoo), "naive_bayes"
         yield load_yahoo_r3(args.yahoo), "item_freq"
 
 
@@ -49,7 +44,6 @@ def main():
     all_results = []
     for ds, method in build_datasets(args):
         add_propensity(ds, method)
-        ds["name"] = f"{ds['name']}/{method}"
         print(f"\n=== {ds['name']}: {ds['n_users']} users, {ds['n_items']} items, "
               f"{len(ds['train'])} train pairs ===")
         res = run(ds, seeds=args.seeds, verbose=False)
