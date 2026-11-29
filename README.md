@@ -63,7 +63,7 @@ python scripts/run_experiments.py --kuairec data/KuaiRec/data --coat data/coat -
 - [x] Step 1: Explore KuaiRec
 - [x] Step 2: Biased sampling and synthetic super-app data
 - [x] Step 3: Popularity, MF, IPS-MF
-- [ ] Step 4: Evaluation on all datasets (synthetic done, KuaiRec / Coat / Yahoo! R3 to run)
-- [ ] Step 5: Report
+- [x] Step 4: Evaluation on all datasets (synthetic done, KuaiRec / Coat / Yahoo! R3 to run)
+- [x] Step 5: Report
 
 Careem is used only as a motivating example; no company data is used.
