@@ -23,6 +23,25 @@ def _reindex(train, test):
     return len(users), len(items)
 
 
+def _locate(folder, filename, getter):
+    """Return a folder that contains `filename`.
+
+    Uses `folder` if the file is there. Otherwise searches the data root
+    (the first part of `folder`, e.g. 'data') with `getter`, which also handles
+    the KuaiRec zip unpacking as 'KuaiRec 2.0' and downloads only if missing.
+    """
+    if os.path.exists(os.path.join(folder, filename)):
+        return folder
+    root = os.path.normpath(folder).split(os.sep)[0] or "data"
+    if not os.path.isdir(root):
+        root = "data"
+    found = getter(root)
+    if found is None:
+        raise FileNotFoundError(f"{filename} not found in {folder} or under {root}/")
+    print(f"{filename} not found in {folder}; using {found}")
+    return found
+
+
 # ---------------------------------------------------------------- KuaiRec
 def load_kuairec_small(data_dir, like_threshold=2.0):
     """Full (99.6% dense) KuaiRec small matrix with a binary like label.
@@ -31,6 +50,8 @@ def load_kuairec_small(data_dir, like_threshold=2.0):
     every user-item pair. The biased training sample is drawn from it later
     by `simulate.biased_split_kuairec`.
     """
+    from .download import get_kuairec
+    data_dir = _locate(data_dir, "small_matrix.csv", get_kuairec)
     path = os.path.join(data_dir, "small_matrix.csv")
     df = pd.read_csv(path, usecols=["user_id", "video_id", "watch_ratio"])
     df = df.dropna()
@@ -51,6 +72,8 @@ def _read_dense_ascii(path):
 
 def load_coat(coat_dir, relevant_from=4):
     """Coat (Schnabel et al. 2016): train = self-selected, test = random."""
+    from .download import get_coat
+    coat_dir = _locate(coat_dir, "train.ascii", get_coat)
     train = _read_dense_ascii(os.path.join(coat_dir, "train.ascii"))
     test = _read_dense_ascii(os.path.join(coat_dir, "test.ascii"))
     return _finish_rating_dataset("coat", train, test, relevant_from)
